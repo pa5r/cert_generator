@@ -1,0 +1,53 @@
+<!-- templates/admin_dashboard.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Generate Certificate</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Generate Internship Certificate</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('generate_certificate') }}">
+            <!-- Student Details -->
+            <label for="student_name">Student Name</label>
+            <input type="text" id="student_name" name="student_name" placeholder="E.g., Jane Doe" required>
+
+            <label for="college_name">College Name</label>
+            <input type="text" id="college_name" name="college_name" placeholder="E.g., State University of Technology" required>
+
+            <label for="phone_no">Phone No (Unique)</label>
+            <input type="text" id="phone_no" name="phone_no" placeholder="E.g., 9876543210" required>
+
+            <label for="domain">Internship Domain</label>
+            <input type="text" id="domain" name="domain" placeholder="E.g., Full Stack Development" required>
+
+            <label for="duration">Internship Duration</label>
+            <input type="text" id="duration" name="duration" placeholder="E.g., 6 Weeks / 3 Months" required>
+
+            <div class="date-group">
+                <div>
+                    <label for="join_date">Joining Date</label>
+                    <input type="date" id="join_date" name="join_date" required>
+                </div>
+                <div>
+                    <label for="end_date">Ending Date</label>
+                    <input type="date" id="end_date" name="end_date" required>
+                </div>
+            </div>
+
+            <button type="submit">Generate Certificate</button>
+        </form>
+    </div>
+</body>
+</html>

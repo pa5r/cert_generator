@@ -1,0 +1,101 @@
+<!-- templates/user_verify.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificate Verification</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script> 
+</head>
+<body>
+    <div class="container">
+        <h2>Certificate Verification & Download</h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <label for="query">Enter ID (Student ID, Cert ID, or Phone No)</label>
+            <input type="text" id="query" name="query" value="{{ initial_query or '' }}" 
+                   placeholder="E.g., STD-ABCDEF, CERT-2025-XXXX, or 9876543210" required>
+            <button type="submit">Verify Certificate</button>
+        </form>
+        
+        <div class="qr-section">
+            <h3>Scan QR Code</h3>
+            <p>Scan the QR code on the certificate to auto-verify.</p>
+            <div id="qr-reader"></div>
+        </div>
+        
+        <script>
+            // Initialize QR Code Scanner
+            function startScanner() {
+                const html5QrcodeScanner = new Html5QrcodeScanner(
+                    "qr-reader", 
+                    { fps: 10, qrbox: { width: 250, height: 250 } },
+                    /* verbose= */ false);
+
+                // This function runs when a QR code is successfully scanned
+                function onScanSuccess(decodedText, decodedResult) {
+                    html5QrcodeScanner.pause(); // Pause scanning after success
+
+                    // The decoded text is the verification URL (e.g., http://127.0.0.1:5000/verify?query=STD-ABCDEF)
+                    try {
+                        const url = new URL(decodedText);
+                        const queryId = url.searchParams.get('query');
+                        
+                        if (queryId) {
+                            document.getElementById('query').value = queryId;
+                            document.querySelector('form').submit();
+                        } else {
+                            alert('QR code content did not contain a valid verification query.');
+                        }
+                    } catch (e) {
+                         alert('Invalid QR code format. Please try again.');
+                    }
+                }
+
+                // Start the scanner
+                html5QrcodeScanner.render(onScanSuccess, (error) => {
+                    // console.warn(`Scan attempt failed: ${error}`); 
+                });
+            }
+
+            // Auto-verify if an ID came from the URL (e.g., from a QR scan redirect)
+            // This prevents the scanner from immediately starting if details are shown.
+            if ('{{ initial_query }}' && '{{ not cert }}') {
+                document.querySelector('form').submit();
+            }
+            
+            if (!'{{ cert }}') {
+                 // Start scanner only if no certificate is currently displayed
+                 window.onload = startScanner;
+            }
+        </script>
+
+        <!-- Display Verified Certificate Details -->
+        {% if cert %}
+            <div class="cert-details">
+                <h3>Verification Status: <span style="color: green;">VALID</span></h3>
+                <p><strong>Student Name:</strong> {{ cert.student_name }}</p>
+                <p><strong>Certificate ID:</strong> {{ cert.cert_id }}</p>
+                <p><strong>Student ID:</strong> {{ cert.student_id }}</p>
+                <p><strong>College:</strong> {{ cert.college_name }}</p>
+                <p><strong>Domain:</strong> {{ cert.domain }}</p>
+                <p><strong>Duration:</strong> {{ cert.duration }}</p>
+                <p><strong>Dates:</strong> {{ cert.join_date.strftime('%Y-%m-%d') }} to {{ cert.end_date.strftime('%Y-%m-%d') }}</p>
+                
+                <a href="{{ url_for('download_certificate', student_id=cert.student_id) }}" class="download-link">
+                    Download Certificate (PNG)
+                </a>
+                <p style="margin-top: 20px; font-size: 0.9em; color: #666;">Verification successful. The details above match our official records.</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
