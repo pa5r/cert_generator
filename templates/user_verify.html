@@ -14,9 +14,10 @@
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        'primary-blue': '#1e3a8a', // Deep Blue
-                        'accent-green': '#10b981', // Emerald Green
-                        'accent-red': '#ef4444',   // Red for errors
+                        'primary-blue': '#1a56db', // A slightly brighter, more modern blue
+                        'accent-green': '#059669', // Stronger green
+                        'accent-red': '#dc2626',   // Stronger red
+                        'gray-bg': '#f9fafb',      // Very light background for form sections
                     }
                 }
             }
@@ -60,16 +61,24 @@
             width: 100%;
             border: 2px solid #e5e7eb;
             border-radius: 0.5rem;
+            margin-top: 1rem;
         }
         
     </style>
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script> 
 </head>
-<body class="font-sans flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl bg-white shadow-xl rounded-xl p-8 md:p-10 border border-gray-100">
-        <h2 class="text-3xl font-bold text-center text-primary-blue mb-8">
-            Official Certificate Portal
-        </h2>
+<body class="font-sans flex flex-col items-center justify-start min-h-screen p-4">
+    <!-- Main Content Card -->
+    <div class="w-full max-w-2xl bg-white shadow-2xl rounded-2xl p-8 md:p-10 border border-gray-100 transform transition-all duration-300 hover:shadow-3xl mb-8">
+        
+        <!-- LOGO AND NEW HEADER -->
+        <div class="flex flex-col items-center mb-8">
+            <img src="{{ url_for('static', filename='images/1.png') }}" alt="Portal Logo" class="h-16 w-auto mb-4 object-contain">
+            <h2 class="text-3xl font-extrabold text-primary-blue text-center tracking-tight">
+                Certificate Verification Portal
+            </h2>
+            <p class="text-sm text-gray-500 mt-1">Authenticate your credentials instantly.</p>
+        </div>
 
         <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -83,37 +92,37 @@
         {% endwith %}
 
         <!-- Verification Form -->
-        <form method="POST" class="space-y-6">
-            <h3 class="text-xl font-semibold text-gray-700">Verify by ID</h3>
+        <form method="POST" class="space-y-6 p-6 bg-gray-50 rounded-xl border border-gray-100">
+            <h3 class="text-xl font-bold text-gray-800 border-b pb-3 mb-4">Verify by Unique ID</h3>
             <div>
-                <label for="query" class="block text-sm font-medium text-gray-700 mb-1">
+                <label for="query" class="block text-sm font-semibold text-gray-700 mb-2">
                     Enter ID (Student ID, Cert ID, or Phone No)
                 </label>
                 <input type="text" id="query" name="query" value="{{ initial_query or '' }}" 
                        placeholder="E.g., STD-ABCDEF, CERT-2025-XXXX, or 9876543210" required
-                       class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-primary-blue focus:border-primary-blue">
+                       class="mt-1 block w-full px-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:ring-primary-blue focus:border-primary-blue transition duration-150 text-lg">
             </div>
             <button type="submit"
-                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-lg font-medium text-white bg-primary-blue hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-blue transition duration-150">
-                Verify Certificate
+                    class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-xl font-bold text-white bg-primary-blue hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-primary-blue transition duration-200 transform hover:scale-[1.01]">
+                Check Validity
             </button>
         </form>
         
         <!-- Separator -->
         <div class="relative py-8">
             <div class="absolute inset-0 flex items-center">
-                <div class="w-full border-t border-gray-300"></div>
+                <div class="w-full border-t border-gray-200"></div>
             </div>
-            <div class="relative flex justify-center text-sm">
-                <span class="px-2 bg-white text-gray-500">OR</span>
+            <div class="relative flex justify-center text-md">
+                <span class="px-3 bg-white text-gray-500 font-medium">OR</span>
             </div>
         </div>
 
         <!-- QR Code Scanner Section -->
-        <div class="qr-section space-y-4 text-center">
-            <h3 class="text-xl font-semibold text-gray-700">Scan QR Code</h3>
-            <p class="text-gray-500 text-sm">Use your device camera to scan the official certificate QR code.</p>
-            <div id="qr-reader" class="mx-auto max-w-xs"></div>
+        <div class="qr-section space-y-4 text-center p-6 bg-white rounded-xl">
+            <h3 class="text-xl font-bold text-gray-800">Scan QR Code</h3>
+            <p class="text-gray-500 text-sm">Use your device camera to scan the official certificate QR code for instant verification.</p>
+            <div id="qr-reader" class="mx-auto max-w-sm"></div>
         </div>
         
         <script>
@@ -134,32 +143,31 @@
                         const queryId = url.searchParams.get('query');
                         
                         if (queryId) {
-                            // This part is for scanning *on the page*
-                            // It fills the form and submits it (as a POST)
+                            // Fills the form field and submits it (as a POST)
                             document.getElementById('query').value = queryId;
                             document.querySelector('form').submit();
                         } else {
-                            // Replaced alert with custom logging/message box if possible, but keeping for direct JS
                             console.error('QR code content did not contain a valid verification query.');
-                            alert('QR code content did not contain a valid verification query.');
-                            html5QrcodeScanner.resume(); // Let them try again
+                            // Using a simple alert for quick feedback, ideally a modal would replace this
+                            alert('QR code content did not contain a valid verification query.'); 
+                            html5QrcodeScanner.resume(); 
                         }
                     } catch (e) {
                             console.error('Invalid QR code format:', e);
+                            // Using a simple alert for quick feedback, ideally a modal would replace this
                             alert('Invalid QR code format. Please try again.');
-                            html5QrcodeScanner.resume(); // Let them try again
+                            html5QrcodeScanner.resume(); 
                     }
                 }
 
                 // Start the scanner
                 html5QrcodeScanner.render(onScanSuccess, (error) => {
-                    // console.warn(`Scan attempt failed: ${error}`); 
+                    // console.warn(Scan attempt failed: ${error}); 
                 });
             }
             
             // --- Corrected Logic for Scanner Start ---
             // If the template variable 'cert' is NOT present, start the scanner on load.
-            // This prevents the scanner from starting after a successful verification.
             const certIsLoaded = {{ cert is not none | tojson }};
 
             if (!certIsLoaded) {
@@ -169,30 +177,35 @@
 
         <!-- Certificate Details Display -->
         {% if cert %}
-            <div class="cert-details mt-8 p-6 bg-green-50 border-l-4 border-accent-green rounded-lg shadow-inner">
-                <h3 class="text-2xl font-bold text-accent-green mb-4 flex items-center">
-                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <div class="cert-details mt-10 p-8 bg-green-50 border-l-8 border-accent-green rounded-xl shadow-lg">
+                <h3 class="text-3xl font-extrabold text-accent-green mb-5 flex items-center">
+                    <svg class="w-8 h-8 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     Verification Status: VALID
                 </h3>
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3 text-gray-700 text-sm">
-                    <div><strong class="font-semibold text-gray-900">Student Name:</strong> {{ cert.student_name }}</div>
-                    <div><strong class="font-semibold text-gray-900">Certificate ID:</strong> {{ cert.cert_id }}</div>
-                    <div><strong class="font-semibold text-gray-900">Student ID:</strong> {{ cert.student_id }}</div>
-                    <div><strong class="font-semibold text-gray-900">College:</strong> {{ cert.college_name }}</div>
-                    <div class="md:col-span-2"><strong class="font-semibold text-gray-900">Domain:</strong> {{ cert.domain }}</div>
-                    <div class="md:col-span-2"><strong class="font-semibold text-gray-900">Duration:</strong> {{ cert.duration }}</div>
-                    <div class="md:col-span-2"><strong class="font-semibold text-gray-900">Dates:</strong> {{ cert.join_date.strftime('%Y-%m-%d') }} to {{ cert.end_date.strftime('%Y-%m-%d') }}</div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-gray-700 text-base">
+                    <div class="py-1"><strong class="font-bold text-gray-900">Student Name:</strong> {{ cert.student_name }}</div>
+                    <div class="py-1"><strong class="font-bold text-gray-900">Certificate ID:</strong> {{ cert.cert_id }}</div>
+                    <div class="py-1"><strong class="font-bold text-gray-900">Student ID:</strong> {{ cert.student_id }}</div>
+                    <div class="py-1"><strong class="font-bold text-gray-900">College:</strong> {{ cert.college_name }}</div>
+                    <div class="md:col-span-2 py-1"><strong class="font-bold text-gray-900">Domain:</strong> {{ cert.domain }}</div>
+                    <div class="md:col-span-2 py-1"><strong class="font-bold text-gray-900">Duration:</strong> {{ cert.duration }}</div>
+                    <div class="md:col-span-2 py-1"><strong class="font-bold text-gray-900">Dates:</strong> {{ cert.join_date.strftime('%Y-%m-%d') }} to {{ cert.end_date.strftime('%Y-%m-%d') }}</div>
                 </div>
 
                 <a href="{{ url_for('download_certificate', student_id=cert.student_id) }}" 
-                   class="mt-6 inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-md text-white bg-accent-green hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent-green transition duration-150">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                   class="mt-8 inline-flex items-center px-8 py-3 border border-transparent text-lg font-semibold rounded-lg shadow-xl text-white bg-accent-green hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-offset-2 focus:ring-accent-green transition duration-200 transform hover:scale-[1.02]">
+                    <svg class="w-6 h-6 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                     Download Certificate (PDF)
                 </a>
-                <p class="mt-4 text-sm text-gray-500">Verification successful. The details above match our official records.</p>
+                <p class="mt-6 text-sm text-gray-600 border-t border-green-200 pt-4">This verification confirms the authenticity and validity of the credentials against our official records.</p>
             </div>
         {% endif %}
     </div>
+    
+    <!-- Footer -->
+    <footer class="mt-6 p-4 text-center w-full max-w-2xl">
+        <p class="text-sm text-gray-400">Powered by <span class="font-semibold text-gray-500">valisegroups.in</span></p>
+    </footer>
 </body>
 </html>
