@@ -1,4 +1,3 @@
-<!-- templates/user_verify.html -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -50,13 +49,17 @@
                         const queryId = url.searchParams.get('query');
                         
                         if (queryId) {
+                            // This part is for scanning *on the page*
+                            // It fills the form and submits it (as a POST)
                             document.getElementById('query').value = queryId;
                             document.querySelector('form').submit();
                         } else {
                             alert('QR code content did not contain a valid verification query.');
+                            html5QrcodeScanner.resume(); // Let them try again
                         }
                     } catch (e) {
                          alert('Invalid QR code format. Please try again.');
+                         html5QrcodeScanner.resume(); // Let them try again
                     }
                 }
 
@@ -65,20 +68,24 @@
                     // console.warn(`Scan attempt failed: ${error}`); 
                 });
             }
-
-            // Auto-verify if an ID came from the URL (e.g., from a QR scan redirect)
-            // This prevents the scanner from immediately starting if details are shown.
-            if ('{{ initial_query }}' && '{{ not cert }}') {
-                document.querySelector('form').submit();
-            }
             
-            if (!'{{ cert }}') {
-                 // Start scanner only if no certificate is currently displayed
+            // --- THIS IS THE CORRECTED LOGIC ---
+
+            // We pass a *real* boolean from Jinja to JavaScript
+            // certIsLoaded will be `true` if cert exists, `false` if it is None.
+            const certIsLoaded = {{ cert is not none | tojson }};
+
+            // This logic is now correct:
+            // If a certificate is NOT loaded, start the scanner.
+            // If a certificate IS loaded (from the QR scan GET request),
+            // this `if` is false, and the scanner does NOT start.
+            if (!certIsLoaded) {
                  window.onload = startScanner;
             }
+            
+            // The old, buggy auto-submit block has been removed.
         </script>
 
-        <!-- Display Verified Certificate Details -->
         {% if cert %}
             <div class="cert-details">
                 <h3>Verification Status: <span style="color: green;">VALID</span></h3>
@@ -91,7 +98,7 @@
                 <p><strong>Dates:</strong> {{ cert.join_date.strftime('%Y-%m-%d') }} to {{ cert.end_date.strftime('%Y-%m-%d') }}</p>
                 
                 <a href="{{ url_for('download_certificate', student_id=cert.student_id) }}" class="download-link">
-                    Download Certificate (PNG)
+                    Download Certificate (PDF)
                 </a>
                 <p style="margin-top: 20px; font-size: 0.9em; color: #666;">Verification successful. The details above match our official records.</p>
             </div>

@@ -80,32 +80,38 @@ def generate_certificate_pdf(data, cert_path):
         c.setLineWidth(3)
         c.rect(30, 30, width - 60, height - 60, stroke=1, fill=0)
         
-        # --- 2. COMPANY LOGO (Image: 1.png) ---
+        # --- 2. COMPANY LOGOS (1.png on left, 4.png on right) ---
         logo_x, logo_y = 60, height - 100
         logo_size = 60
-        LOGO_PATH = os.path.join('static', 'images', '1.png')
+        LOGO_LEFT_PATH = os.path.join('static', 'images', '1.png')
+        LOGO_RIGHT_PATH = os.path.join('static', 'images', '4.png') # New logo path
 
-        # Draw Logo image
-        # Note: ReportLab expects the path to the image file
-        c.drawImage(LOGO_PATH, logo_x, logo_y, width=logo_size, height=logo_size)
+        # Draw Left Logo (1.png)
+        c.drawImage(LOGO_LEFT_PATH, logo_x, logo_y, width=logo_size, height=logo_size)
+
+        # Draw Right Logo (4.png) - positioned parallel to the first logo
+        # Calculate x for right logo: width - (left logo's x-offset) - (logo size)
+        right_logo_x = width - logo_x - logo_size 
+        c.drawImage(LOGO_RIGHT_PATH, right_logo_x, logo_y, width=logo_size, height=logo_size)
 
 
         # --- 3. TITLE AND HEADER ---
         
-        # Main Title (Reduced font size to 40, slightly adjusted Y position)
+        # Main Title (Moved from height - 105 to height - 130)
         c.setFont('Times-Bold', 40) 
         c.setFillColor(colors.darkblue)
-        c.drawCentredString(width / 2, height - 105, "CERTIFICATE OF INTERNSHIP")
+        c.drawCentredString(width / 2, height - 130, "CERTIFICATE OF INTERNSHIP")
         
-        # Subtitle
+        # Subtitle (Moved from height - 155 to height - 180)
         c.setFont('Times-Italic', 20)
         c.setFillColor(colors.black)
-        c.drawCentredString(width / 2, height - 155, "Proudly Presented To")
+        c.drawCentredString(width / 2, height - 180, "Proudly Presented To")
 
         # --- 4. STUDENT NAME (Highlight) ---
         c.setFont('Times-Bold', 48)
         c.setFillColor(colors.red)
-        c.drawCentredString(width / 2, height - 235, data['student_name'].upper())
+        # Moved from height - 235 to height - 260
+        c.drawCentredString(width / 2, height - 260, data['student_name'].upper())
         
         # --- 5. ACHIEVEMENT BODY (Bolding applied using <b> tags) ---
         
@@ -132,11 +138,12 @@ def generate_certificate_pdf(data, cert_path):
         # Text area width and drawing position
         text_area_width = width - 200
         p.wrapOn(c, text_area_width, 150)
-        p.drawOn(c, 100, height - 405) 
+        # Moved from height - 405 to height - 430
+        p.drawOn(c, 100, height - 430) 
         
-        # --- 6. QR CODE (Bottom Left - Baseline Y = 130) ---
+        # --- 6. QR CODE (Bottom Left - Adjusted Y position) ---
         
-        QR_BASELINE_Y = 130 
+        QR_BASELINE_Y = 100 # MOVED DOWN (was 130)
 
         # QR Code Image 
         qr_img = qrcode.make(data['qr_code_data'])
@@ -162,7 +169,7 @@ def generate_certificate_pdf(data, cert_path):
         
         # --- 7. SIGNATURE BLOCK & SEAL (Bottom Right) ---
         
-        SIG_AREA_CENTER_Y = 100 # Reference Y for the entire block
+        SIG_AREA_CENTER_Y = 100 # Reference Y for the entire block (kept constant)
         sig_x_center = width - 175
         SEAL_SIZE = 70 
         
@@ -185,13 +192,15 @@ def generate_certificate_pdf(data, cert_path):
         
         # Authorized Signatory Name/Title 
         c.setFont('Times-Bold', 14)
-        c.drawCentredString(sig_x_center, SIG_AREA_CENTER_Y - 10, "Dr. John Smith") # Placeholder Name
+        c.drawCentredString(sig_x_center, SIG_AREA_CENTER_Y - 10, "Mr. Tupakula Ganesh Reddy") # Placeholder Name
         c.setFont('Times-Roman', 10)
-        c.drawCentredString(sig_x_center, SIG_AREA_CENTER_Y - 25, "Head of Department / HR Manager")
+        c.drawCentredString(sig_x_center, SIG_AREA_CENTER_Y - 25, "Cheif Executive Officer")
+        c.setFont('Times-Roman', 10)
+        c.drawCentredString(sig_x_center, SIG_AREA_CENTER_Y - 35, "Valise technologies")
         
-        # --- 8. ISSUANCE DATE (Bottom Center) ---
+        # --- 8. ISSUANCE DATE (Bottom Center - Adjusted Y position) ---
         
-        DATE_BASELINE_Y = 60 
+        DATE_BASELINE_Y = 80 # MOVED UP (was 60) 
 
         c.setFont('Times-Bold', 12)
         c.drawCentredString(width / 2, DATE_BASELINE_Y, "Date of Issuance:")
